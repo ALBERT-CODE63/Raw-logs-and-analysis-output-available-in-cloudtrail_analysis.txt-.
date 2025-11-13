@@ -1,0 +1,54 @@
+=========================
+AWS CloudTrail Login Analysis
+=========================
+
+--- Raw Events (JSON-like) ---
+
+{
+  "eventVersion": "1.05",
+  "userIdentity": {"type": "IAMUser", "userName": "test-user-travel"},
+  "eventTime": "2025-11-12T09:34:22Z",
+  "eventSource": "signin.amazonaws.com",
+  "eventName": "ConsoleLogin",
+  "awsRegion": "us-east-1",
+  "sourceIPAddress": "196.201.217.45",
+  "responseElements": {"ConsoleLogin": "Failure"},
+  "additionalEventData": {"MFAUsed": "Yes"}
+}
+
+{
+  "eventVersion": "1.05",
+  "userIdentity": {"type": "IAMUser", "userName": "test-user-travel"},
+  "eventTime": "2025-11-12T10:10:03Z",
+  "eventSource": "signin.amazonaws.com",
+  "eventName": "ConsoleLogin",
+  "awsRegion": "eu-west-1",
+  "sourceIPAddress": "102.176.65.89",
+  "responseElements": {"ConsoleLogin": "Success"},
+  "additionalEventData": {"MFAUsed": "Yes"}
+}
+
+--- Analysis Output ---
+
+User: test-user-travel
+Event Time: 2025-11-12T09:34:22Z
+Region: us-east-1
+Source IP: 196.201.217.45
+Login Result: Failure
+MFA Used: Yes
+Observation: Login failed from an unfamiliar region/IP. Potential suspicious login.
+
+User: test-user-travel
+Event Time: 2025-11-12T10:10:03Z
+Region: eu-west-1
+Source IP: 102.176.65.89
+Login Result: Success
+MFA Used: Yes
+Observation: Login succeeded from another region shortly after failure. Indicates possible travel or adaptive login.
+
+--- Summary ---
+- Total Login Attempts: 2
+- Failed Attempts: 1
+- Successful Attempts: 1
+- Suspicious Indicators: Geographical anomaly (impossible travel)
+- MFA Usage: Yes (for all events)
